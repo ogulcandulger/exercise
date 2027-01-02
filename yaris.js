@@ -28,6 +28,15 @@ async function gonder(kim){if(!AYAR.key||/[?&]deneme/.test(location.search))retu
  const iz=JSON.stringify(o);let once={};try{once=JSON.parse(al(SON))||{}}catch(e){}if(al(SON)===iz)return'ayni';for(const y in once)if(once[y]!==null&&!(y in o)&&+y.slice(2)>=ilk)o[y]=null;const k=await kimlik();
  try{await yaz('log/'+kim,o,k,'PATCH')}catch(e){if(e.kod!==401&&e.kod!==403)throw e;await sor(k);return'onay'}
  koy(SON,iz);return'gitti'}
+// times of the parents' workouts for Ogulcan's private page (../panel): kept here until they are sent. a = app opened; per workout day g: n moves, b start, u last seen moving, w minutes the current move takes, eN move N {t time, a name, g 1 skipped 2 cut short}, s end (k 1 rest day, 2 only said "I walked")
+const IZ='yaris.iz'+KIM,izli=(KIM==='m'||KIM==='f')&&!!AYAR.key&&!/[?&]deneme/.test(location.search);let izT=0,izYol=null;
+function izKoy(o){const q=Object.assign(al(IZ)||{},o),k=Object.keys(q);if(k.length>600)k.sort().slice(0,k.length-600).forEach(x=>delete q[x]);koy(IZ,q);clearTimeout(izT);izT=setTimeout(izGonder,500)}
+function izGonder(){if(!izli)return;const q=al(IZ);if(!q||!Object.keys(q).length)return;return izYol=izYol||(async()=>{try{await yaz('iz/'+KIM,q,await kimlik(),'PATCH');const s=al(IZ)||{};for(const k in q)if(JSON.stringify(s[k])===JSON.stringify(q[k]))delete s[k];koy(IZ,s);window.__iz='gitti'}catch(e){window.__iz=e.kod===401?'onay':'hata'}izYol=null})()}
+if(izli){window.YARIS_IZ=(ne,gun,n,w,x,ad,g)=>{const t=Date.now(),y=`${gunNo(new Date())}/g${gun}/`,o={};koy(IZ+'.son',t);
+  if(ne==='g'){o[y+'s']=o[y+'k']=null;return izKoy(o)}o[y+'n']=n;o[y+'w']=w||0;
+  if(ne==='b'){o[y+'u']=t;if(al(IZ+'.b')!==y){o[y+'b']=t;koy(IZ+'.b',y)}}if(ne==='e')o[y+'e'+x]=g?{t,a:ad,g}:{t,a:ad};if(ne==='s'){o[y+'s']=t;if(x)o[y+'k']=x}izKoy(o)};
+ const acildi=()=>{if(document.hidden)return koy(IZ+'.son',Date.now());const t=Date.now();if(t-(al(IZ+'.son')||0)>3e5)izKoy({[`${gunNo(new Date())}/a/${t}`]:1});else izGonder();koy(IZ+'.son',t)};
+ acildi();document.addEventListener('visibilitychange',acildi);addEventListener('pagehide',()=>koy(IZ+'.son',Date.now()));addEventListener('online',izGonder);setInterval(()=>{if(!document.hidden){koy(IZ+'.son',Date.now());izGonder()}},6e4)}
 window.YARIS={AYAR,kimlik,yol,yaz,kayit,gonder,gunNo,al,koy};
 if(KIM){let z=0;const g=()=>{clearTimeout(z);z=setTimeout(()=>gonder(KIM).then(r=>{window.__yaris=r}).catch(()=>{window.__yaris='hata'}),400)};
  // a finished workout is a write to the phone's storage: look again shortly after every touch, when the app is opened or left, and when the internet returns

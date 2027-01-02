@@ -1164,7 +1164,7 @@ addEventListener('resize',sigdir);
 
 let e='ana',T=0;const SPOR=['hareket','dinlen','dur'],FILM=x=>SPOR.includes(x)||x==='yan',yeniHareket=()=>S.tur===1;
 const st=()=>STIL[S.id];
-function go(x,o={}){clearInterval(T);if(x==='ana'&&OYUN.var(S.gun))x='oyun';const onceki=e;OYUN.ayril(onceki,x);e=x;
+function go(x,o={}){clearInterval(T);if(x==='ana'&&OYUN.var(S.gun))x='oyun';const onceki=e;OYUN.ayril(onceki,x);e=x;if(x==='hareket')iz_(()=>{const v=V(S);return['b',S.gun,v.L.length,dk_(v.m)]});
  if(SPOR.includes(e)){S.hd=bugunNo();S.yarim=S.h>0||S.tur>1||S.yarim}
  el.innerHTML=ciz(S,e);yaz();scrollTo(0,0);OYUN.bagla(e);
  const v=SPOR.includes(e)?V(S):e==='yan'?OYUN.yv():null;if(v)vidAc(e==='dur'?null:v.m.v);else vidKapat();uyanik(!!v);
@@ -1192,10 +1192,12 @@ function yurut(v,o){const m=v.m,bas=o.zincir?'zincir':o.hazir?'hazir':o.dugme?'d
 let uzat=null;
 const aralik=['iwarm','ifast','ieasy','icool'];
 function ilerle(){const v=V(S),m=v.m;if(S.tur<m.tur){S.tur++;return go('dinlen')}return atla(aralik.includes(m.id))}
-function atla(z){const L=V(S).L;S.tur=1;S.h++;if(S.h>=L.length)return bitir();if(z&&aralik.includes(L[S.h].id))return go('hareket',{zincir:1});go('dinlen')}
-function bitir(){if(S.bit.has(S.gun))return go('ana');
+/* times for Ogulcan's private page (yaris.js sends them): start, each finished or skipped move, end. Never in practice mode, never any answer about how it felt */
+let KISA=0;const dk_=m=>m&&m.birim==='dakika'?m.n:0,iz_=f=>{try{if(!DENE&&window.YARIS_IZ&&!S.bit.has(S.gun))YARIS_IZ(...f())}catch(x){}};
+function atla(z){const L=V(S).L,kisa=z===undefined?1:KISA?2:0;KISA=0;iz_(()=>['e',S.gun,L.length,dk_(L[S.h+1]),S.h,L[S.h].ad,kisa]);S.tur=1;S.h++;if(S.h>=L.length)return bitir();if(z&&aralik.includes(L[S.h].id))return go('hareket',{zincir:1});go('dinlen')}
+function bitir(){if(S.bit.has(S.gun))return go('ana');iz_(()=>{const v=V(S);return['s',S.gun,v.L.length,0,v.dinlen?1:v.sadeYuru?2:0]});
  S.gunler.push({d:bugunNo(),z:0});S.h=0;S.tur=1;S.yarim=false;S.oy=S.dz=null;const b=!!st().oyun;kur();S.bekle=b;zil();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(x){}soyle(KIM==='baba'?SOZ(KIM).son:SOZ(KIM).sonSade);OYUN.egzBitti();go('oyun',{ses:1})}
-function geriAl(){if(!S.bit.has(S.gun)||S.gunler[S.gunler.length-1].d!==bugunNo())return go('ana');const i=S.gunler.length-1;S.gunler.pop();if(st().oyun){S.yap.length=Math.min(S.yap.length,i);S.bekle=false}else delete S.yap[i];kur();OYUN.geri();go('ana')}
+function geriAl(){if(!S.bit.has(S.gun)||S.gunler[S.gunler.length-1].d!==bugunNo())return go('ana');const i=S.gunler.length-1;S.gunler.pop();try{if(!DENE&&window.YARIS_IZ)YARIS_IZ('g',i+1)}catch(x){}if(st().oyun){S.yap.length=Math.min(S.yap.length,i);S.bekle=false}else delete S.yap[i];kur();OYUN.geri();go('ana')}
 /* what he sends: plain words, through WhatsApp or whatever he picks */
 function ozet(){const n=S.gunler.length,w=Math.max(1,Math.floor(n/7)),z=[0,0,0,0];S.gunler.slice(-(n%7||7)).forEach(g=>z[g.z||0]++);const ad=KIM==='baba'?'Murat Albay':'Filiz',tb=[...el.querySelectorAll('tr')].slice(1).map(r=>{const c=[...r.children].map(q=>q.textContent.trim());return `${c[0]}: ilk hafta ${c[1]}, şimdi ${c[2]}`});
  return [`${ad}: ${n>=28?'28 günün hepsi tamam!':w+'. hafta bitti.'}`,...tb,['','Kolaydı','İyiydi','Zordu'].map((t,i)=>i&&z[i]?`${t}: ${z[i]} gün`:'').filter(Boolean).join(', ')].filter(Boolean).join('\n')}
@@ -1206,7 +1208,7 @@ el.addEventListener('click',ev=>{sesAc();if(Date.now()<KOR)return;const is=ev.ta
  const b=ev.target.closest('button');if(!b)return;if(b.dataset.sec){S.sec=+b.dataset.sec;return go('takvim')}const g=b.dataset.git;if(!g)return;
  if(e==='bitti'&&b.closest('.uclu')){const z=['Kolaydı','İyiydi','Zordu'].indexOf(b.textContent.trim())+1;if(S.gunler.length)S.gunler[S.gunler.length-1].z=z;return go(g)}
  if(e==='yan'&&g!=='ana'){if(g==='sonraki')return OYUN.yanBitti();if(g==='hemen')return go('yan',{dugme:1})}
- if(g==='sonraki')return ilerle();if(g==='hemen')return go('hareket',{dugme:1});if(g==='yavas'){S.yavas=S.yavas?0:1;go('dur');return soyle(S.yavas?SOZ(KIM).yavas:SOZ(KIM).normal)}if(g==='gec')return atla();if(g==='devam')return go('hareket',e==='dinlen'?{dugme:1}:{devam:1});if(g==='hareket'&&e==='dur')return go('hareket',{devam:1});if(g==='uzat')return uzat&&uzat();if(g==='bitir')return bitir();
+ if(g==='sonraki'){if(b.textContent.trim()==='Bunu geç')KISA=1;return ilerle()}if(g==='hemen')return go('hareket',{dugme:1});if(g==='yavas'){S.yavas=S.yavas?0:1;go('dur');return soyle(S.yavas?SOZ(KIM).yavas:SOZ(KIM).normal)}if(g==='gec')return atla();if(g==='devam')return go('hareket',e==='dinlen'?{dugme:1}:{devam:1});if(g==='hareket'&&e==='dur')return go('hareket',{devam:1});if(g==='uzat')return uzat&&uzat();if(g==='bitir')return bitir();
  if(g==='birak'){S.yarim=true;return go('ana')}if(g==='gonder')return gonder();if(g==='geriAl')return geriAl();
  if(g==='ses'){S.ses=S.ses?0:1;go('dur');return S.ses?soyle(SOZ(KIM).sesli):sus()}
  if(g==='sil'){kur(bos());S.basladi=0;OYUN.sil();return go('ilk')}
