@@ -14,7 +14,7 @@ function kimlik(){return bekleyen=bekleyen||(async()=>{let k=al(SAKLA);
 const yol=(p,k)=>`${AYAR.db}/${p}.json?auth=${k.t}`,yaz=(p,v,k,m='PUT')=>iste(yol(p,k),{method:m,body:JSON.stringify(v)});
 // finished workouts per date (m) and dates with an extra (x), from the record of each app
 function kayit(kim){const m={},x={},ek=(o,d)=>{d=+String(d).replace(/-/g,'');if(d>2e7&&d<3e7)o[d]=(o[d]||0)+1};
- if(kim==='m'||kim==='f'){const ad='28gun.'+(kim==='m'?'baba':'anne'),s=al(ad),e=al(ad+'.e');((s&&s.gunler)||[]).forEach((g,i)=>{if(!(kim==='m'&&i%7===6))ek(m,g.d);const y=e&&e.g&&e.g[i+1];if(y&&(kim==='m'||y.ek))ek(x,g.d)})}
+ if(kim==='m'||kim==='f'){const ad='28gun.'+(kim==='m'?'baba':'anne'),s=al(ad),e=al(ad+'.e');((s&&s.gunler)||[]).forEach((g,i)=>{ek(m,g.d);const y=e&&e.g&&e.g[i+1];if(y&&(kim==='m'||y.ek))ek(x,g.d)})}
  else{const s=al(kim==='o'?'lifeex.v2':'cansu.workouts.v1');Object.values((s&&s.done)||{}).forEach(r=>{const a=r.main||r.joker;if(a)ek(m,a);Object.keys(r).forEach(k=>{if(k!=='main'&&k!=='joker')ek(x,r[k])})})}
  for(const d in x)x[d]=1;return{m,x}}
 async function gonder(kim){if(!AYAR.key||/[?&]deneme/.test(location.search))return'kapali';const {m,x}=kayit(kim),b=gunNo(new Date()),s=new Date();s.setDate(s.getDate()-20);const ilk=gunNo(s),o={};

@@ -3,12 +3,14 @@
 <body><div id="k"><div id="s"></div><button id="yeni" hidden>Yeni haftayı göster</button></div><script src="../yaris.js"></script><script>
 // the title of the week: change it here
 const UNVAN={soru:['Haftanın en sağlıklı','ve en güçlüsü kim?'],son:['Haftanın en sağlıklı','ve en güçlüsü']};
-const KISI={m:{ad:'Murat',plan:6,x:62.5,r:'#c4161c'},f:{ad:'Filiz',plan:7,x:150.8,r:'#0e8f86'},c:{ad:'Cansu',plan:4,x:239.2,r:'#e0a010'},o:{ad:'Oğulcan',plan:7,x:327.5,r:'#1d5fd6'}},EK=2,ILK=20270104; // first week that gets a winner
+const KISI={m:{ad:'Murat',plan:6,/* 7 days in his app, one is rest: any 6 of them are the full week */x:62.5,r:'#c4161c'},f:{ad:'Filiz',plan:7,x:150.8,r:'#0e8f86'},c:{ad:'Cansu',plan:4,x:239.2,r:'#e0a010'},o:{ad:'Oğulcan',plan:7,x:327.5,r:'#1d5fd6'}},EK=2,ILK=20270104; // first week that gets a winner
 const {AYAR,kimlik,yol,yaz,gunNo,al,koy}=YARIS,Q=new URLSearchParams(location.search),el=document.getElementById('s'),dugme=document.getElementById('yeni');
 const gunEkle=(d,n)=>{const y=new Date(d);y.setDate(y.getDate()+n);return y},pazartesi=d=>gunEkle(d,-((d.getDay()+6)%7));
 // everyone's week from the finished dates: own plan = 100 points, an extra = 2 points, at most one a day
 function hafta(log,bugun,son){const p=pazartesi(bugun),G=[...Array(7)].map((_,i)=>gunNo(gunEkle(p,i))),b=son?7:(bugun.getDay()+6)%7;
- const L=Object.keys(KISI).map(k=>{const K=KISI[k],l=(log&&log[k])||{},m=l.m||{},x=l.x||{},say=n=>G.slice(0,n).reduce((t,g)=>t+(+m[g]||0),0),n=Math.min(K.plan,say(7)),bu=!son&&m[G[b]]>0,tam=n>=K.plan;
+ const L=Object.keys(KISI).map(k=>{const l=(log&&log[k])||{},m=l.m||{},x=l.x||{},
+  // the first week of each person is only as long as the days left from their first workout (Cansu starting on a Tuesday: 3 of 4)
+  ilk=Math.min(...Object.keys(m).map(Number)),gi=G.findIndex(g=>g===ilk),K={...KISI[k],plan:gi>0?Math.max(1,Math.round(KISI[k].plan*(7-gi)/7)):KISI[k].plan},say=n=>G.slice(0,n).reduce((t,g)=>t+(+m[g]||0),0),n=Math.min(K.plan,say(7)),bu=!son&&m[G[b]]>0,tam=n>=K.plan;
   // days can be moved freely: a car is covered only when the plan can no longer be finished this week
   const geri=!son&&G[0]>=ILK&&!!(log&&log[k])&&!bu&&b>0&&!m[G[b-1]]&&K.plan-n>7-b;
   return{id:k,...K,q:Math.round(100*n/K.plan+EK*G.filter(g=>x[g]).length),uyur:geri,tamam:tam||bu,yazi:tam?'Bitirdi':bu?'Bugün yaptı':son?`${K.plan-n} gün eksik`:geri?'Dün yapmadı':'Bekliyoruz'}});
