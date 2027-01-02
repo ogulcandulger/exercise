@@ -10,7 +10,7 @@ const gunEkle=(d,n)=>{const y=new Date(d);y.setDate(y.getDate()+n);return y},paz
 function hafta(log,bugun,son){const p=pazartesi(bugun),G=[...Array(7)].map((_,i)=>gunNo(gunEkle(p,i))),b=son?7:(bugun.getDay()+6)%7;
  const L=Object.keys(KISI).map(k=>{const K=KISI[k],l=(log&&log[k])||{},m=l.m||{},x=l.x||{},say=n=>G.slice(0,n).reduce((t,g)=>t+(+m[g]||0),0),n=Math.min(K.plan,say(7)),bu=!son&&m[G[b]]>0,tam=n>=K.plan;
   // days can be moved freely: a car is covered only when the plan can no longer be finished this week
-  const geri=!son&&!bu&&b>0&&!m[G[b-1]]&&K.plan-n>7-b;
+  const geri=!son&&G[0]>=ILK&&!!(log&&log[k])&&!bu&&b>0&&!m[G[b-1]]&&K.plan-n>7-b;
   return{id:k,...K,q:Math.round(100*n/K.plan+EK*G.filter(g=>x[g]).length),uyur:geri,tamam:tam||bu,yazi:tam?'Bitirdi':bu?'Bugün yaptı':son?`${K.plan-n} gün eksik`:geri?'Dün yapmadı':'Bekliyoruz'}});
  L.forEach(x=>{x.s=1+L.filter(z=>z.q>x.q).length;x.on=x.s===1&&x.q>0});return{L,son,kalan:7-b,no:G[0]}}
 const T=(x,y,b,t,c,w=700,a='middle')=>`<text x="${x}" y="${y}" font-size="${b}" font-weight="${w}" fill="${c}" text-anchor="${a}">${t}</text>`,ve=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
