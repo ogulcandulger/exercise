@@ -21,9 +21,9 @@ async function gonder(kim){if(!AYAR.key||/[?&]deneme/.test(location.search))retu
  // each app on each phone asks once for approval: who, how many workouts so far, i = iPhone
  const sor=async k=>{if(al('yaris.istek'+KIM)===k.u)return;await yaz('istek/'+k.u,kim+Object.keys(m).length+(/iPhone/.test(navigator.userAgent)?'i':''),k).catch(e=>{if(!e.kod)throw e});koy('yaris.istek'+KIM,k.u)};
  if(!Object.keys(m).length&&!Object.keys(x).length&&!al(SON)){await sor(await kimlik());return'bos'}
- // the last three weeks; today is always sent, so an undone workout disappears again
- for(const [t,l] of [['m',m],['x',x]]){for(const d in l)if(+d>=ilk&&+d<=b)o[`${t}/${d}`]=l[d];if(!l[b])o[`${t}/${b}`]=null}
- const iz=JSON.stringify(o);if(al(SON)===iz)return'ayni';const k=await kimlik();
+ // the last three weeks; only what this browser sent before is taken back, so a second phone or browser cannot erase anything
+ for(const [t,l] of [['m',m],['x',x]]){for(const d in l)if(+d>=ilk&&+d<=b)o[`${t}/${d}`]=l[d];}
+ const iz=JSON.stringify(o);let once={};try{once=JSON.parse(al(SON))||{}}catch(e){}if(al(SON)===iz)return'ayni';for(const y in once)if(once[y]!==null&&!(y in o)&&+y.slice(2)>=ilk)o[y]=null;const k=await kimlik();
  try{await yaz('log/'+kim,o,k,'PATCH')}catch(e){if(e.kod!==401&&e.kod!==403)throw e;await sor(k);return'onay'}
  koy(SON,iz);return'gitti'}
 window.YARIS={AYAR,kimlik,yol,yaz,kayit,gonder,gunNo,al,koy};
