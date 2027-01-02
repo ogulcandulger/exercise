@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Yarış</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c3440"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yarış"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="font.css">
+<style>*{margin:0;box-sizing:border-box}html,body{min-height:100%;background:#f6f2ea}#s{max-width:430px;margin:0 auto;background:#f6f2ea}#s svg{display:block;width:100%;height:auto}text{font-family:Plex,-apple-system,sans-serif}#k{position:relative;max-width:430px;margin:0 auto}button{position:absolute;left:5.6%;font:700 18px Plex,sans-serif;background:#17655c;color:#fff;border:0;border-radius:10px;padding:13px 18px;white-space:nowrap}[hidden]{display:none}</style></head>
+<body><div id="k"><div id="s"></div><button id="yeni" hidden>Yeni haftayı göster</button></div><script src="../yaris.js"></script><script>
+// the title of the week: change it here
+const UNVAN={soru:['Haftanın en sağlıklı','ve en güçlüsü kim?'],son:['Haftanın en sağlıklı','ve en güçlüsü']};
+const KISI={m:{ad:'Murat',plan:6,x:62.5,r:'#c4161c'},f:{ad:'Filiz',plan:7,x:150.8,r:'#0e8f86'},c:{ad:'Cansu',plan:4,x:239.2,r:'#e0a010'},o:{ad:'Oğulcan',plan:7,x:327.5,r:'#1d5fd6'}},EK=2,ILK=20270104; // first week that gets a winner
+const {AYAR,kimlik,yol,yaz,gunNo,al,koy}=YARIS,Q=new URLSearchParams(location.search),el=document.getElementById('s'),dugme=document.getElementById('yeni');
+const gunEkle=(d,n)=>{const y=new Date(d);y.setDate(y.getDate()+n);return y},pazartesi=d=>gunEkle(d,-((d.getDay()+6)%7));
+// everyone's week from the finished dates: own plan = 100 points, an extra = 2 points, at most one a day
+function hafta(log,bugun,son){const p=pazartesi(bugun),G=[...Array(7)].map((_,i)=>gunNo(gunEkle(p,i))),b=son?7:(bugun.getDay()+6)%7;
+ const L=Object.keys(KISI).map(k=>{const K=KISI[k],l=(log&&log[k])||{},m=l.m||{},x=l.x||{},say=n=>G.slice(0,n).reduce((t,g)=>t+(+m[g]||0),0),n=Math.min(K.plan,say(7)),bu=!son&&m[G[b]]>0,tam=n>=K.plan;
+  // days can be moved freely: a car is covered only when the plan can no longer be finished this week
+  const geri=!son&&!bu&&b>0&&!m[G[b-1]]&&K.plan-n>7-b;
+  return{id:k,...K,q:Math.round(100*n/K.plan+EK*G.filter(g=>x[g]).length),uyur:geri,tamam:tam||bu,yazi:tam?'Bitirdi':bu?'Bugün yaptı':son?`${K.plan-n} gün eksik`:geri?'Dün yapmadı':'Bekliyoruz'}});
+ L.forEach(x=>{x.s=1+L.filter(z=>z.q>x.q).length;x.on=x.s===1&&x.q>0});return{L,son,kalan:7-b,no:G[0]}}
+const T=(x,y,b,t,c,w=700,a='middle')=>`<text x="${x}" y="${y}" font-size="${b}" font-weight="${w}" fill="${c}" text-anchor="${a}">${t}</text>`,ve=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
+function ciz(H,P){const {L,son}=H,Y=Math.max(575,Math.min(790,innerHeight/Math.min(430,innerWidth)*390)),c=Math.max(0,Math.min(50,(747-Y)*.4)),B=Math.max(78,Math.min(200,Y-547+c)),f=340-c,y0=f+48+B,pt=y0+85,h=Math.max(Y,pt+74),ilk=L.filter(x=>x.on).map(x=>x.ad),ka=Math.min(84,h-pt-14);
+ const u=son?[T(22,60,16,'Hafta bitti','#eef6f5',700,'start'),T(21,92,ilk.length>2?21:ilk.length>1?24:32,ve(ilk)||'Kimse başlamadı','#ffd166',700,'start'),ilk.length?T(22,117,18,UNVAN.son[0],'#fff',700,'start')+T(22,139,18,UNVAN.son[1],'#fff',700,'start'):'']
+  :[T(22,58,16,H.kalan>1?`${H.kalan} gün kaldı`:'Bugün son gün','#eef6f5',700,'start'),T(21,84,22,UNVAN.soru[0],'#fff',700,'start'),T(21,109,22,UNVAN.soru[1],'#fff',700,'start'),T(22,137,20,ilk.length>3?'Şu an herkes eşit':ilk.length?'Şu an: '+ve(ilk):'Yarış yeni başladı','#ffd166',700,'start')];
+ dugme.style.top=(f-120)*100/h+'%';
+ el.innerHTML=`<svg viewBox="0 0 390 ${h}" role="img" aria-label="${L.map(x=>x.ad+' '+x.q+' puan').join(', ')}"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#05262f" stop-opacity=".9"/><stop offset=".6" stop-color="#05262f" stop-opacity=".55"/><stop offset="1" stop-color="#05262f" stop-opacity="0"/></linearGradient></defs><rect width="390" height="${h}" fill="#f6f2ea"/><image href="2-sahne.webp" y="${-c}" width="390" height="670"/><rect width="390" height="200" fill="url(#g)"/>${u.join('')}
+ ${son?'':`<rect x="129" y="${f-32}" width="132" height="26" rx="5" fill="#1f2a37"/>${T(195,f-13.5,15,'Bitiş: 100 puan','#fff')}`}
+ ${[...L].sort((a,b)=>a.q-b.q).map(x=>{const p=P?P[x.id]:x.q,y=y0-B*p/100,t=y+54;return`<image href="2-${x.uyur?'dur':x.id}.webp" x="${x.x-73.800}" y="${y-84.400}" width="147.600" height="168.700"/><rect x="${x.x-32}" y="${t}" width="64" height="25" rx="4" fill="${x.on?'#f0b33a':'#1f2a37'}"/>${x.q?T(x.x-20,t+18.5,16,x.s+'.',x.on?'#1a1405':'#d9d2c0')+T(x.x+11,t+19.5,20,Math.round(p),x.on?'#1a1405':'#fff'):T(x.x,t+19.5,20,0,'#fff')}`}).join('')}
+ <rect y="${pt}" width="390" height="${h-pt}" fill="#f6f2ea"/>${L.map(x=>`<rect x="${x.x-42}" y="${pt+8}" width="84" height="${ka}" rx="5" fill="#fff"/><rect x="${x.x-42}" y="${pt+8}" width="84" height="4" fill="${x.on?'#f0b33a':x.r}"/>${T(x.x,pt+8+ka*.47,18,x.ad,'#1f2a37')}${T(x.x,pt+8+ka*.82,13.5,x.yazi,x.uyur?'#a8231b':x.tamam?'#17655c':'#5b5647')}`).join('')}</svg>`}
+// cars drive from where this phone saw them last to where they are now
+let H=null,LOG=al('yaris.log')||null,an=0;
+function goster(){const b=window.__bugun?new Date(window.__bugun):new Date(),buHafta=gunNo(pazartesi(b)),gor=al('yaris.hafta'),gec=gunEkle(pazartesi(b),-1),G=hafta(LOG,gec,true),son=LOG&&gor!==buHafta&&G.no>=ILK&&G.L.some(x=>x.q>0);
+ H=son?G:hafta(LOG,b,false);dugme.hidden=!son;dugme.onclick=()=>{koy('yaris.hafta',buHafta);goster()};
+ const e=al('yaris.puan'),P0=e&&e.no===H.no?e.p:Object.fromEntries(H.L.map(x=>[x.id,son?x.q:0])),P1=Object.fromEntries(H.L.map(x=>[x.id,x.q]));if(LOG)koy('yaris.puan',{no:H.no,p:P1});cancelAnimationFrame(an);
+ if(!H.L.some(x=>P0[x.id]!==x.q)||document.hidden)return ciz(H);const t0=performance.now();(function k(n){const t=Math.min(1,Math.max(0,(n-t0)/1600)),s=t*t*(3-2*t);ciz(H,t<1?Object.fromEntries(H.L.map(x=>[x.id,P0[x.id]+(P1[x.id]-P0[x.id])*s])):null);if(t<1)an=requestAnimationFrame(k)})(t0)}
+// live: the secret at the end of the family link opens the results
+let ES=null,tek=0;
+async function bagla(){clearTimeout(tek);const a=decodeURIComponent(location.hash.slice(1))||al('yaris.anahtar');if(!AYAR.key||!a)return;koy('yaris.anahtar',a);
+ try{const k=await kimlik();if(al('yaris.okur')!==k.u+a){await yaz('okur/'+k.u,a,k);koy('yaris.okur',k.u+a)}if(ES)ES.close();ES=new EventSource(yol('log',k));
+  const isle=(e,birles)=>{const{path,data}=JSON.parse(e.data),y=path.split('/').filter(Boolean);LOG=LOG&&y.length+birles?LOG:{};if(!y.length&&!birles)LOG=data||{};else{const koyy=(Y,v)=>{let o=LOG;Y.slice(0,-1).forEach(p=>o=o[p]=o[p]||{});if(v===null)delete o[Y[Y.length-1]];else o[Y[Y.length-1]]=v};birles?Object.keys(data).forEach(q=>koyy([...y,...q.split('/')],data[q])):koyy(y,data)}koy('yaris.log',LOG);goster()};
+  ES.addEventListener('put',e=>isle(e,0));ES.addEventListener('patch',e=>isle(e,1));const yine=()=>{ES&&ES.close();ES=null;clearTimeout(tek);tek=setTimeout(bagla,4000)};ES.addEventListener('auth_revoked',yine);ES.addEventListener('cancel',yine);ES.onerror=yine;window.__bagli=1}catch(e){window.__hata=String(e);if(e.kod===401||e.kod===403)koy('yaris.okur','');tek=setTimeout(bagla,8000)}}
+if(Q.has('deneme')){LOG=null;window.YARIS_DENEME=(l,b,h)=>{LOG=l;window.__bugun=b;h?koy('yaris.hafta',h):localStorage.removeItem('yaris.hafta');goster()}}
+goster();if(!Q.has('deneme'))bagla();
+addEventListener('resize',()=>ciz(H));document.addEventListener('visibilitychange',()=>{if(!document.hidden){goster();if(!Q.has('deneme'))bagla()}});addEventListener('online',()=>bagla());addEventListener('hashchange',()=>bagla());setInterval(()=>{if(!document.hidden&&H&&!H.son&&H.kalan!==7-((new Date().getDay()+6)%7)&&!window.__bugun)goster()},6e4);window.__app=1;
+</script></body></html>
