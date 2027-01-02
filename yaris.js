@@ -23,6 +23,8 @@ async function gonder(kim){if(!AYAR.key||/[?&]deneme/.test(location.search))retu
  if(!Object.keys(m).length&&!Object.keys(x).length&&!al(SON)){await sor(await kimlik());return'bos'}
  // the last three weeks; only what this browser sent before is taken back, so a second phone or browser cannot erase anything
  for(const [t,l] of [['m',m],['x',x]]){for(const d in l)if(+d>=ilk&&+d<=b)o[`${t}/${d}`]=l[d];}
+ // and the very first workout, so that someone who trained before is not taken for a beginner
+ const bas=Math.min(...Object.keys(m).map(Number));if(bas<ilk)o['m/'+bas]=1;
  const iz=JSON.stringify(o);let once={};try{once=JSON.parse(al(SON))||{}}catch(e){}if(al(SON)===iz)return'ayni';for(const y in once)if(once[y]!==null&&!(y in o)&&+y.slice(2)>=ilk)o[y]=null;const k=await kimlik();
  try{await yaz('log/'+kim,o,k,'PATCH')}catch(e){if(e.kod!==401&&e.kod!==403)throw e;await sor(k);return'onay'}
  koy(SON,iz);return'gitti'}
